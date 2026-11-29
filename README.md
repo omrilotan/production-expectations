@@ -2,7 +2,7 @@
 
 A skill for coding agents that build software to monitor and repair itself, under expectations a person sets.
 
-**Status: a draft.** I use it with my hobby projects. Read the [limits](#limits) before relying on it.
+**Status: new.** It has been through several iterations, and it runs in production on my hobby projects.
 
 ## The idea
 
@@ -39,8 +39,8 @@ export default {
 	must_ask_first: ["release new code", "change production data"],
 	bring_a_person_when: ["still failing after one repair", "no evidence explains it"],
 	can_wait: "until 09:00",
-	owner: "Dana",
-	approved_by: "none",
+	owner: "Payments Team",
+	approved_by: "Dana Holden",
 };
 ```
 

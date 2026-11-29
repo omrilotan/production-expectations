@@ -24,8 +24,9 @@ export default {
 	// How long the harm in `means` may stand before a person is woken, in the owner's local time.
 	can_wait: "until 09:00",
 	// Who may change this. Never the agent it alerts.
-	owner: "Dana",
-	approved_by: "none",
+	owner: "Payments Team",
+	// The person, or the different agent, who has read it. "none" until one has.
+	approved_by: "Dana Holden",
 };
 ```
 
