@@ -9,8 +9,8 @@ JavaScript here. In Python, Go or anything else, write the same fields in that l
 ```js
 export default {
 	name: "paid_order_has_shipment",
-	// What is wanted, and who is hurt when it fails. No implementation words.
-	means: "A customer paid and nothing is on its way to them.",
+	// Who it is for, and what should be true for them, in the business's words. No implementation words.
+	means: "A customer who paid should have their order sent to shipping.",
 	// One number from production. Here: orders paid more than 15 minutes ago
 	// that have no shipment. The 15 minutes is a grace period.
 	count: (db, now) => unshipped(db, now - 15 * MINUTE).length,
@@ -25,7 +25,7 @@ export default {
 	may_do_alone: ["turn the flag off", "revert the release"],
 	must_ask_first: ["release new code", "change production data"],
 	bring_a_person_when: ["still failing after one repair", "no evidence explains it"],
-	// How long the harm in `means` may stand before a person is woken, in the owner's local time.
+	// How long what `means` describes may stay untrue before a person is woken, in the owner's local time.
 	can_wait: "until 09:00",
 	// Who may change this. Never the agent it alerts.
 	owner: "Payments Team",
@@ -40,8 +40,8 @@ The same expectation in YAML. The count becomes a query the runner executes, or 
 
 ```yaml
 name: paid_order_has_shipment
-# What is wanted, and who is hurt when it fails. No implementation words.
-means: A customer paid and nothing is on its way to them.
+# Who it is for, and what should be true for them, in the business's words. No implementation words.
+means: A customer who paid should have their order sent to shipping.
 # One number from production. The 15 minutes is a grace period.
 count: |
   SELECT COUNT(*) FROM orders
@@ -83,11 +83,24 @@ approved_by: Dana Holden
 
 A project in several languages does not need a data file for that reason alone. Write each expectation in the language of the runner that runs it.
 
+## More examples
+
+The grace period comes from the promise, not from a default. `every` does not have to match it.
+
+| `name` | `means` | Grace period | `every` |
+| --- | --- | --- | --- |
+| `signup_has_confirmation_email` | A person who signed up should get a link to confirm their address. | 10 minutes | 5 minutes |
+| `paid_order_has_shipment` | A customer who paid should have their order sent to shipping. | 15 minutes | 15 minutes |
+| `paid_order_shipped_in_time` | A customer who paid should have their order shipped within two days. | 2 days | 1 hour |
+
+The last one runs every hour so that an order shows within an hour of becoming late. It and `paid_order_has_shipment` watch two outcomes on the same orders, a code fault and a slow warehouse, so they are two expectations.
+
 ## Writing one
 
-- **Write `means` first, from the request.** If you cannot say who is hurt, you do not yet know what the feature is for.
+- **Write `means` first, from the request,** as a sentence with "should", the way a test suite names its tests: who it is for and what should be true for them. When it fails, the sentence reads as what is not happening. For a sign-up: "A person who signed up should get a link to confirm their address." If you cannot say who it is for, you do not yet know what the feature is for.
 - **One expectation for each outcome.** Look first for one that already watches it. Two that watch the same outcome alert twice for one failure, and one of them goes out of date. If the existing one needs to change, see "When your change makes an existing expectation wrong".
 - **Keep the name of an existing expectation.** The run log, "failing since" and the record are filed under it. A new name starts the history again, so past failures and the values from first runs no longer show beside it. If a name has to change, write the old name in the record.
+- **Put a time in `means` only when someone was promised it.** "Within two days" was told to the customer, so it is in the sentence. A grace period that only absorbs system lag stays in the count.
 - **Prefer a count that should be 0** over a rate. It works at any traffic, and one failure is visible.
 - **Check from data the product already keeps.** Do not add a table, a column or a log of people so that an expectation can count. If it cannot be checked without new stored data, say so and ask.
 - **`approved_by` stays "none"** until a person or a different agent has read it. The agent that wrote the code is the wrong one to judge its expectation.
@@ -98,7 +111,7 @@ A project in several languages does not need a data file for that reason alone. 
 
 - **Bounds are the project's dial.** Start narrow. The owner widens them as repairs prove right.
 - **`can_wait` governs waking only.** The expectation still runs and still fails in the record. If the project's only route to a person wakes them, propose the route and do not wire it.
-- **When nobody is on call**, `may_do_alone` is all that happens until the owner next looks. Ask of each expectation whether anything in its `may_do_alone` would reduce the harm in `means`. Turning a new feature off rarely does: it puts back the state the feature was built to end. When nothing would, the failure waits for the owner. List that as an open decision, and propose the wider bound that would help, such as "release a fix that has a failing test" or "run the job again". Do not write the wider bound as decided. `can_wait` then says how long the owner may take to look, not when to wake them.
+- **When nobody is on call**, `may_do_alone` is all that happens until the owner next looks. Ask of each expectation whether anything in its `may_do_alone` would help the people `means` names. Turning a new feature off rarely does: it puts back the state the feature was built to end. When nothing would, the failure waits for the owner. List that as an open decision, and propose the wider bound that would help, such as "release a fix that has a failing test" or "run the job again". Do not write the wider bound as decided. `can_wait` then says how long the owner may take to look, not when to wake them.
 - **When the worst failure cannot be watched** (a job that deletes the wrong row leaves nothing to count), say so under open decisions. Do not add stored data to make it countable.
 - **When every switch causes the failure it guards** (turning off a deletion job breaks the promise to delete), leave the switch out of `may_do_alone`, list what is safe instead, such as running the job again, and say why.
 

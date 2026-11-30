@@ -2,11 +2,9 @@
 
 A skill for coding agents that build software to monitor and repair itself, under expectations a person sets.
 
-**Status: new.** It has been through several iterations, and it runs in production on my hobby projects.
-
 ## The idea
 
-Code says what the software does. Telemetry says what happened. Neither says what was wanted.
+Code decides how it happens. Telemetry records what happened. Neither states what we wanted to happen.
 
 An expectation says what a feature is for, in the business's terms, as a number production can be checked against: "a paid order has a shipment" is a count of paid orders without one, and the count should be 0. Every feature ships with at least one. When it fails it alerts an agent. It says what that agent may do alone and what it must ask a person for. When it is back at its expected value, the repair is finished.
 
@@ -28,7 +26,7 @@ An expectation, as the skill asks for it:
 ```js
 export default {
 	name: "paid_order_has_shipment",
-	means: "A customer paid and nothing is on its way to them.",
+	means: "A customer who paid should have their order sent to shipping.",
 	count: (db, now) => unshipped(db, now - 15 * MINUTE).length,
 	expected: 0,
 	sample: (db, now) => unshipped(db, now - 15 * MINUTE).map((order) => order.id),

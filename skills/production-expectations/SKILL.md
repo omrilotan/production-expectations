@@ -7,7 +7,7 @@ description: Use when building, changing or releasing a feature in software that
 
 ## Overview
 
-Code says what the software does. Telemetry says what happened. Neither says what was wanted. An **expectation** says what a feature is for, in the business's terms, as a number production can be checked against. It alerts when it fails, bounds what the alerted agent may do, and tells it when the repair has worked.
+Code decides how it happens. Telemetry records what happened. Neither states what the owner wanted to happen. An **expectation** says what a feature is for, in the business's terms, as a number production can be checked against. It alerts when it fails, bounds what the alerted agent may do, and tells it when the repair has worked.
 
 Software built this way monitors and repairs itself, under expectations a person sets. Assume it runs unattended unless the project's notes say otherwise: nobody watches production and nobody is on call. The agent an expectation alerts acts within its bounds, and a person reads the record afterwards.
 
