@@ -13,9 +13,10 @@ Software built this way monitors and repairs itself, under expectations a person
 
 Passing tests show the code does what you wrote. They do not watch production. A change with no expectation has nothing and no one to notice when it goes wrong.
 
-- **First time in this project?** If it has no expectations or checks, or its notes for agents do not say where they live, read `adopting.md` in this directory. When you arrived with a task, do only the adoption that task needs.
+- **First time in this project?** If it has no expectations or checks, or its notes for agents do not say where they live, read `adopting.md` in this directory. When you arrived with another task, do only the adoption that task needs. When the task is the adoption, do all of it.
 - **Writing or changing an expectation?** Read `expectation.md`.
 - **An alert or a failing check arrived?** Read `repair.md` before acting.
+- **More than one service, team or language?** Both files have a section for it: "When the outcome crosses services" and "When the fault is in another service".
 
 ## Which changes need one
 

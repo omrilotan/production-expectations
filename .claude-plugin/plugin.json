@@ -1,7 +1,7 @@
 {
   "name": "production-expectations",
   "description": "Software that monitors and repairs itself, under expectations a person sets.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "omrilotan",
     "url": "https://github.com/omrilotan"

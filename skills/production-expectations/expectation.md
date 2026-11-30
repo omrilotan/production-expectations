@@ -1,6 +1,10 @@
 # The expectation
 
-Every piece of information below is required, in this form or in the project's own. The values are an example: use the project's names.
+Every piece of information below is required. The form is not: an expectation is a list of things to write down, and it ports to any language or data format. Two forms of the same expectation follow. The values are an example: use the project's names.
+
+## In the project's own language (preferred)
+
+JavaScript here. In Python, Go or anything else, write the same fields in that language.
 
 ```js
 export default {
@@ -30,9 +34,60 @@ export default {
 };
 ```
 
+## In a data file
+
+The same expectation in YAML. The count becomes a query the runner executes, or the path of a command that prints the number.
+
+```yaml
+name: paid_order_has_shipment
+# What is wanted, and who is hurt when it fails. No implementation words.
+means: A customer paid and nothing is on its way to them.
+# One number from production. The 15 minutes is a grace period.
+count: |
+  SELECT COUNT(*) FROM orders
+  WHERE paid_at < :now - INTERVAL '15 minutes' AND shipment_id IS NULL
+expected: 0
+# Ids of the rows that fail, for the alert's evidence.
+sample: |
+  SELECT id FROM orders
+  WHERE paid_at < :now - INTERVAL '15 minutes' AND shipment_id IS NULL
+  LIMIT 20
+every: 15 minutes
+change:
+  release: r42
+  flag: fast_checkout
+alerts: repair-agent
+may_do_alone:
+  - turn the flag off
+  - revert the release
+must_ask_first:
+  - release new code
+  - change production data
+bring_a_person_when:
+  - still failing after one repair
+  - no evidence explains it
+can_wait: until 09:00
+owner: Payments Team
+approved_by: Dana Holden
+```
+
+## Which form to use
+
+**Use the project's own language when you can.** If the project already has expectations or checks, use their form (see "The project's own form wins" in `SKILL.md`).
+
+- **The count is code.** In the project's language it uses the product's own values: the same grace period, the same retention time, the same query helpers. When the product changes one, the expectation changes with it. A copy of the value in a data file goes stale without anything failing.
+- **The project's tools check it.** A type checker or a test catches a missing field or a renamed column before the release. A data file gets that only from a validator you add.
+- **It is one file.** Nothing to parse, bundle or load at run time, and no second place that can disagree with the first.
+
+**Use a data file** when the people who approve expectations do not read code, or when something outside the code has to read the bounds and the schedule. Keep every field in the file, validate the file in the project's tests, and choose a format that allows comments: the comments carry the reasons.
+
+A project in several languages does not need a data file for that reason alone. Write each expectation in the language of the runner that runs it.
+
 ## Writing one
 
 - **Write `means` first, from the request.** If you cannot say who is hurt, you do not yet know what the feature is for.
+- **One expectation for each outcome.** Look first for one that already watches it. Two that watch the same outcome alert twice for one failure, and one of them goes out of date. If the existing one needs to change, see "When your change makes an existing expectation wrong".
+- **Keep the name of an existing expectation.** The run log, "failing since" and the record are filed under it. A new name starts the history again, so past failures and the values from first runs no longer show beside it. If a name has to change, write the old name in the record.
 - **Prefer a count that should be 0** over a rate. It works at any traffic, and one failure is visible.
 - **Check from data the product already keeps.** Do not add a table, a column or a log of people so that an expectation can count. If it cannot be checked without new stored data, say so and ask.
 - **`approved_by` stays "none"** until a person or a different agent has read it. The agent that wrote the code is the wrong one to judge its expectation.
@@ -57,6 +112,16 @@ export default {
 ## When your change makes an existing expectation wrong
 
 A change that alters what is wanted (preorders ship on the release date, not at once) leaves the old expectation failing for ever. Do not edit it yourself. Draft the new wording, get its owner's yes, and ship the two together. If the owner cannot be asked, do not switch the change on.
+
+## When the outcome crosses services
+
+A paid order is taken by one service and shipped by another. Each has its own releases, its own data and often its own owner.
+
+- **It lives above the services**: at the root, or with the project's shared checks, beside a runner that can reach each service. An expectation for an outcome inside one service lives in that service.
+- **Count through what each service offers the others**: its read API, its events. Do not open a service's database from outside it unless the project already does. If nothing can see both sides, say so and ask. Do not add a shared store so that an expectation can count.
+- **`change` is a list, one entry for each service the outcome depends on**: `change: [{ service: "orders", release: "o43", flag: "order_paid_queue" }, { service: "shipping", release: "s19", flag: "auto_ship" }]`. Leave `flag` out of an entry when no flag controls the outcome there. At adoption each entry's release is `"adopted <date>"`.
+- **One owner: whoever owns the promise in `means`.** That is the team the hurt customer would go to, which may not be the team whose code fails. List the other services' owners in `bring_a_person_when`, each with their service ("the fault is in shipping: Fulfilment Team").
+- **Each bound names its service**: "turn orders' flag `order_paid_queue` off", "run shipping's consumer again". A switch, a release or data in a service whose owner has not agreed to that bound goes in `must_ask_first`.
 
 ## Scheduled work
 

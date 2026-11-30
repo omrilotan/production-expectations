@@ -20,6 +20,16 @@ Read when an alert or a failing check arrives. The expectation that alerted you 
 
 Gaps you inherit (no scheduler, a runner with no run log, events with no release id) go in the record for the owner. You do not rebuild them during an incident.
 
+## When the fault is in another service
+
+The evidence may point to a release in a service the expectation does not name, owned by somebody else.
+
+- **Your bounds reach only the services they name.** "Revert the release" in an expectation about orders does not cover shipping's release. Another service's flags, releases and data are ask-first, even when one of them would stop the harm.
+- **The decision belongs to the owner of the service the evidence points to.** That is the person to wake, or to leave the record for. The expectation's owner reads the record. Wake them as well only when they have a decision of their own to make.
+- **Prepare the fix as usual**, on a branch, and say in the record that it is in a service you do not own.
+- **Never throw a switch in your own service because it is the only one you are allowed.** A switch the evidence clears stays where it is.
+- **It ends Blocked for as long as the harm grows**, also after you have woken that owner. It is Waiting only once the damage has stopped.
+
 ## How it ends
 
 | Ending | When | What you do |

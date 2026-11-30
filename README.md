@@ -19,9 +19,9 @@ The skill assumes the software runs unattended: nobody watches production and no
 | File | Read when | What it holds |
 | --- | --- | --- |
 | [`SKILL.md`](skills/production-expectations/SKILL.md) | Building, changing or releasing a feature | The six things a change needs before it is done, what the software outputs, and what alerts |
-| [`expectation.md`](skills/production-expectations/expectation.md) | Writing an expectation | The form, with every field required |
-| [`repair.md`](skills/production-expectations/repair.md) | An alert or a failing check arrives | Evidence first, one switch, the bounds, repairing rows apart from code, the five ways a repair ends, the record to leave, when to wake someone, and what to do when nobody can be woken |
-| [`adopting.md`](skills/production-expectations/adopting.md) | The first time in a project | Eleven things to settle once, the first expectations, and the section to leave in the project's notes for agents |
+| [`expectation.md`](skills/production-expectations/expectation.md) | Writing an expectation | Every required field, in JavaScript and in YAML, which form to use, and what changes when an outcome crosses services |
+| [`repair.md`](skills/production-expectations/repair.md) | An alert or a failing check arrives | Evidence first, one switch, the bounds, repairing rows apart from code, a fault in another service, the five ways a repair ends, the record to leave, when to wake someone, and what to do when nobody can be woken |
+| [`adopting.md`](skills/production-expectations/adopting.md) | The first time in a project | Twelve things to settle once, the first expectations, and the section to leave in the project's notes for agents |
 
 An expectation, as the skill asks for it:
 
@@ -43,6 +43,8 @@ export default {
 	approved_by: "Dana Holden",
 };
 ```
+
+The form is not tied to JavaScript. An expectation is a list of things to write down, and [`expectation.md`](skills/production-expectations/expectation.md) shows the same one in YAML. The skill asks for the project's own language first, because there the count uses the product's own values and the project's tools check it. A data file is for projects with several languages, or with approvers who don't read code.
 
 `may_do_alone` and `must_ask_first` are the dial. A project starts narrow and widens them as repairs prove right.
 
