@@ -14,7 +14,7 @@ Read when an alert or a failing check arrives. The expectation that alerted you 
    - Ask first: release new code, change production data, anything that cannot be undone.
 5. **Repair what is already wrong.** A revert restores the code, not the rows the fault wrote. The expectation keeps failing until those are repaired. That repair is a change to production data: follow the bounds. Prepare it as a script that lists by default and writes only when told to.
 6. **Fix forward** with a test that fails without the fix. Release it only if the bounds allow, with a release id, from a commit. A fix inherits the expectation that caught it and needs no flag of its own.
-7. **Check again**, and name how it ended (below), in the record and in your report.
+7. **Check again**, and name how it ended (below), in the record and in your report. When a condition in `bring_a_person_when` is now true, stop repairing and bring a person in: leave the record, and see "Waking someone" for whether to wake them.
 8. **Leave the record** (below).
 9. **If no expectation caught the fault**, add one with the fix. A new unhandled error or a missed run counts as no expectation. When the fix changes nothing the software promises, write "no expectation: behaviour unchanged" in the record instead.
 

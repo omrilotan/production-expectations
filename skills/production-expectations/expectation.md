@@ -24,6 +24,7 @@ export default {
 	alerts: "repair-agent",
 	may_do_alone: ["turn the flag off", "revert the release"],
 	must_ask_first: ["release new code", "change production data"],
+	// When the alerted agent stops and hands the failure to a person. `can_wait` says whether that wakes them.
 	bring_a_person_when: ["still failing after one repair", "no evidence explains it"],
 	// How long what `means` describes may stay untrue before a person is woken, in the owner's local time.
 	can_wait: "until 09:00",
@@ -53,9 +54,11 @@ sample: |
   WHERE paid_at < :now - INTERVAL '15 minutes' AND shipment_id IS NULL
   LIMIT 20
 every: 15 minutes
+# The id the release tool reports, or the one you made. Until you have it, "next".
 change:
   release: r42
   flag: fast_checkout
+# An agent, or a person until there is one.
 alerts: repair-agent
 may_do_alone:
   - turn the flag off
@@ -63,11 +66,15 @@ may_do_alone:
 must_ask_first:
   - release new code
   - change production data
+# When the alerted agent stops and hands the failure to a person. `can_wait` says whether that wakes them.
 bring_a_person_when:
   - still failing after one repair
   - no evidence explains it
+# How long what `means` describes may stay untrue before a person is woken, in the owner's local time.
 can_wait: until 09:00
+# Who may change this. Never the agent it alerts.
 owner: Payments Team
+# The person, or the different agent, who has read it. "none" until one has.
 approved_by: Dana Holden
 ```
 
@@ -107,7 +114,7 @@ The last one runs every hour so that an order shows within an hour of becoming l
 
 ## Decisions that are not yours
 
-`can_wait`, the bounds and the owner are the business's to decide. If the request does not give them and nobody can be asked now, write your proposal marked as one (`can_wait: "proposed: until 09:00"`), and list it under open decisions in the record. Do not write a guess as if it were decided, and do not wake someone to ask.
+`can_wait`, `bring_a_person_when`, the bounds and the owner are the business's to decide. If the request does not give them and nobody can be asked now, write your proposal marked as one (`can_wait: "proposed: until 09:00"`), and list it under open decisions in the record. Do not write a guess as if it were decided, and do not wake someone to ask.
 
 - **Bounds are the project's dial.** Start narrow. The owner widens them as repairs prove right.
 - **`can_wait` governs waking only.** The expectation still runs and still fails in the record. If the project's only route to a person wakes them, propose the route and do not wire it.
@@ -145,3 +152,5 @@ An outcome expectation with a grace period catches a job that has stopped. Add a
 ## The runner
 
 If the project has none: one command that runs every expectation, prints one JSON line each (`at`, `name`, `value`, `expected`, `ok`, `sample`), appends the line to a run log, and exits non-zero when any fails. It runs at the shortest `every`. The run log is what gives an alert its "failing since".
+
+The runner only reports. The project's alert route sends the alert: it takes a failing line, adds `means`, `change` and the bounds from the expectation and "failing since" from the run log, and sends that to whoever `alerts` names. A missed run shows from outside the runner, when the newest line in the run log is older than the shortest `every`.
