@@ -8,6 +8,8 @@
 #
 #   - assets/, scripts/ and .github/ are left out
 #   - the README loses its HTML blocks (banner, link row, figures) and gains a plain title
+#   - the README loses its install steps: the directory refuses commands and names of settings
+#     folders in a plugin's text, and a listing installs the plugin itself
 #
 # A workflow runs it on each push to main, with --new-version-only: the branch then moves only
 # when the version in .claude-plugin/plugin.json is new, so the directory sees releases and
@@ -41,11 +43,17 @@ readme="$(
 		s/<p align="center">.*?<\/p>\n*//gs;
 		s/^> \[!NOTE\]\n//m;
 		s/ The figures on this page come from it\.//;
+		s/In Claude Code, install it as a plugin:.*?(?=The first time in a project)//s;
 		s/\n{3,}/\n\n/g;
 	'
 )"
 blob="$(printf '%s\n' "$readme" | git hash-object -w --stdin)"
 git update-index --cacheinfo "100644,$blob,README.md"
+
+if printf '%s\n' "$readme" | grep -nE '/plugin |\.claude/|[Ii]nstall'; then
+	echo "Install steps would be in the README on $target_branch (lines above)." >&2
+	exit 1
+fi
 
 # Nothing but the icon may be an image, and no text may name an image file.
 images="$(git ls-files | grep -iE '\.(png|jpe?g|gif|webp|svg|ico|bmp|tiff?|woff2?|ttf|otf)$' | grep -vx '.claude-plugin/icon.png' || true)"
