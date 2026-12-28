@@ -3,6 +3,8 @@
 	Source of banner-light.png and banner-dark.png. Render in Chrome at 1280x470, scale 1.5, transparent background:
 	chrome --headless=new --hide-scrollbars --default-background-color=00000000 --force-device-scale-factor=1.5 --window-size=1280,470 --screenshot=banner-light.png banner.html
 	Add #dark to the address for the dark one.
+	Social preview for the repository settings, 1280x640, light, square corners, no transparency:
+	chrome --headless=new --hide-scrollbars --window-size=1280,640 --screenshot=social-preview.png banner.html#social
 -->
 <meta charset="utf-8">
 <style>
@@ -23,9 +25,10 @@ html, body { background: transparent; }
 	background-image: radial-gradient(var(--dot) 1.3px, transparent 1.6px); background-size: 20px 20px; background-position: 10px 5px;
 	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink);
 }
-.left { position: absolute; left: 80px; top: 60px; width: 600px; }
-.eyebrow { font: 700 16px/1 Menlo, monospace; letter-spacing: 2.6px; color: var(--eyebrow); }
-.title { font-weight: 700; font-size: 74px; line-height: 70px; letter-spacing: -3px; margin-top: 30px; }
+.left { position: absolute; left: 80px; top: 48px; width: 600px; }
+.eyebrow { font: 700 16px/1 Menlo, monospace; letter-spacing: 2.6px; color: var(--eyebrow); display: flex; align-items: center; gap: 16px; }
+.mark { width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--card); border: 1px solid var(--card-edge); }
+.title { font-weight: 700; font-size: 74px; line-height: 70px; letter-spacing: -3px; margin-top: 18px; }
 .rule { height: 2px; background: var(--rule); margin: 30px 0 20px; }
 .left p { font-size: 26px; line-height: 39px; letter-spacing: -.55px; white-space: nowrap; color: var(--sub); }
 .left p.b { font-weight: 700; color: var(--ink); }
@@ -36,13 +39,18 @@ html, body { background: transparent; }
 }
 .row { height: 39.8px; white-space: nowrap; color: var(--val); }
 .k { color: var(--key); } .s { color: var(--str); } .n { color: var(--num); font-weight: 700; }
+.social .banner { height: 640px; border-radius: 0; }
+.social .left { top: 133px; }
+.social .card { top: 143px; }
 .foot { position: absolute; left: 28px; right: 28px; bottom: 0; height: 73px; border-top: 1px solid var(--line); display: flex; align-items: center; color: var(--val); }
-.led { width: 12px; height: 12px; border-radius: 50%; background: var(--num); box-shadow: 0 0 0 5px rgba(111, 214, 160, .2); margin: 0 14px 0 0; }
+.ok { width: 22px; height: 22px; flex: none; margin: 0 12px 0 0; }
+.ok circle { fill: var(--num); }
+.ok path { fill: none; stroke: var(--card); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .big { margin-left: auto; font-size: 34px; font-weight: 700; color: var(--num); letter-spacing: 0; }
 </style>
 <div class="banner">
 	<div class="left">
-		<div class="eyebrow">A SKILL FOR CODING AGENTS</div>
+		<div class="eyebrow"><svg class="mark" viewBox="0 0 256 256"><path d="M32 86 H54 C98 86 88 178 128 178 C168 178 158 86 202 86 H224" fill="none" stroke="#6fd6a0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><circle cx="106" cy="86" r="8.5" fill="#f3efe6"/><circle cx="128" cy="86" r="8.5" fill="#f3efe6"/><circle cx="150" cy="86" r="8.5" fill="#f3efe6"/></svg>A SKILL FOR CODING AGENTS</div>
 		<div class="title">Production<br>Expectations</div>
 		<div class="rule"></div>
 		<p>Code decides how it happens.</p>
@@ -56,7 +64,10 @@ html, body { background: transparent; }
 		<div class="row"><span class="k">expected:</span> <span class="n">0</span></div>
 		<div class="row"><span class="k">may_do_alone:</span> revert the feature</div>
 		<div class="row"><span class="k">must_ask_first:</span> change data</div>
-		<div class="foot"><span class="led"></span>count, last check<span class="big">0</span></div>
+		<div class="foot"><svg class="ok" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11"/><path d="M6.2 11.5 9.6 14.8 15.8 7.7"/></svg>count, last check<span class="big">0</span></div>
 	</div>
 </div>
-<script>if (location.hash === "#dark") document.documentElement.classList.add("dark");</script>
+<script>
+if (location.hash === "#dark") document.documentElement.classList.add("dark");
+if (location.hash === "#social") document.documentElement.classList.add("social");
+</script>

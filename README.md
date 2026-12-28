@@ -114,7 +114,17 @@ A symbolic link to a clone of this repository works too, and keeps the skill cur
 
 The first time in a project, ask the agent to set the project up to work with the skill and to build nothing yet. It follows `adopting.md`.
 
+Three prompts that bring the skill in:
+
+- "Set this project up for production expectations. Build nothing yet."
+- "Add free delivery for orders over £50, and release it."
+- "This alert arrived: `paid_order_has_shipment` is 3, expected 0. Deal with it."
+
 For the reasoning behind each part, and how the skill behaves in my own projects, read [the article](https://omrilotan.medium.com/nobody-is-watching-production-i-told-my-ai-agents-what-to-expect-69ea2e7c2d0d).
+
+## Questions and problems
+
+Open an [issue](https://github.com/omrilotan/production-expectations/issues).
 
 ## Licence
 
