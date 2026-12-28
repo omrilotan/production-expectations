@@ -66,17 +66,6 @@ The expectation that failed is the agent's brief. The alert carries the value fo
 
 ## Using it
 
-In Claude Code, install it as a plugin:
-
-```
-/plugin marketplace add omrilotan/production-expectations
-/plugin install production-expectations@omrilotan
-```
-
-For other agents, copy `skills/production-expectations/` into the skills directory your agent reads. For Claude Code that is `~/.claude/skills/` for every project, or `.claude/skills/` inside one.
-
-A symbolic link to a clone of this repository works too, and keeps the skill current. The project's formatter then leaves the skill's files alone, and the project's own repository holds a link, not the text.
-
 The first time in a project, ask the agent to set the project up to work with the skill and to build nothing yet. It follows `adopting.md`.
 
 Three prompts that bring the skill in:
