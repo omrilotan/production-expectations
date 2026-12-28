@@ -6,10 +6,12 @@
 # and scripts. The main branch has all three, for the page on GitHub. So the directory tracks
 # the "directory" branch, which this script makes from what is committed on main:
 #
-#   - assets/ and scripts/ are left out
+#   - assets/, scripts/ and .github/ are left out
 #   - the README loses its HTML blocks (banner, link row, figures) and gains a plain title
 #
-# Run it after each release is committed on main:
+# A workflow runs it on each push to main, with --new-version-only: the branch then moves only
+# when the version in .claude-plugin/plugin.json is new, so the directory sees releases and
+# not every push. To do the same by hand, or to force it for the same version:
 #
 #   scripts/directory-branch/procedure.sh
 #   git push origin directory
@@ -30,7 +32,7 @@ GIT_INDEX_FILE="$(mktemp)"
 trap 'rm -f "$GIT_INDEX_FILE"' EXIT
 
 git read-tree "$source_branch"
-git rm --cached -r -q --ignore-unmatch assets scripts
+git rm --cached -r -q --ignore-unmatch assets scripts .github
 
 readme="$(
 	printf '# Production Expectations\n\n'
@@ -68,6 +70,13 @@ fi
 
 tree="$(git write-tree)"
 parent="$(git rev-parse -q --verify "refs/heads/$target_branch" || true)"
+if [ -n "$parent" ] && [ "${1:-}" = "--new-version-only" ]; then
+	listed="$(git show "$parent:.claude-plugin/plugin.json" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')"
+	if [ "$listed" = "$version" ]; then
+		echo "$target_branch already holds version $version. Raise the version on $source_branch to release."
+		exit 0
+	fi
+fi
 if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
 	echo "$target_branch already holds $source_branch at $source_commit. Nothing to do."
 	exit 0

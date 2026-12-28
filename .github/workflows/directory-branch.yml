@@ -1,0 +1,40 @@
+# Rebuilds the "directory" branch, the one Anthropic's plugin directory tracks,
+# when a push to main carries a new version in .claude-plugin/plugin.json.
+# The work is in scripts/directory-branch/procedure.sh.
+name: Directory branch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .claude-plugin/**
+      - skills/**
+      - README.md
+      - PRIVACY.md
+      - LICENSE
+      - scripts/directory-branch/**
+      - .github/workflows/directory-branch.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: directory-branch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build and push the directory branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin directory > /dev/null; then
+            git fetch origin directory:directory
+          fi
+          scripts/directory-branch/procedure.sh --new-version-only
+          git push origin directory
