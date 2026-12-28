@@ -128,7 +128,7 @@ Open an [issue](https://github.com/omrilotan/production-expectations/issues).
 
 ## Privacy
 
-The skill is text that an agent reads. It collects nothing and sends nothing anywhere. What the agent writes stays in your project.
+The skill is text that an agent reads. It collects nothing and sends nothing anywhere. What the agent writes stays in your project. More in [PRIVACY.md](PRIVACY.md).
 
 ## Licence
 

@@ -12,7 +12,7 @@
   "repository": "https://github.com/omrilotan/production-expectations",
   "documentationUrl": "https://github.com/omrilotan/production-expectations#readme",
   "supportUrl": "https://github.com/omrilotan/production-expectations/issues",
-  "privacyPolicyUrl": "https://github.com/omrilotan/production-expectations#privacy",
+  "privacyPolicyUrl": "https://github.com/omrilotan/production-expectations/blob/main/PRIVACY.md",
   "termsOfServiceUrl": "https://github.com/omrilotan/production-expectations/blob/main/LICENSE",
   "license": "Unlicense",
   "keywords": ["skill", "monitoring", "observability", "alerting", "repair", "expectations", "production"]
