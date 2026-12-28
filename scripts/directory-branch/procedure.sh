@@ -7,9 +7,16 @@
 # the "directory" branch, which this script makes from what is committed on main:
 #
 #   - assets/, scripts/ and .github/ are left out
-#   - the README loses its HTML blocks (banner, link row, figures) and gains a plain title
-#   - the README loses its install steps: the directory refuses commands and names of settings
-#     folders in a plugin's text, and a listing installs the plugin itself
+#   - the README is cut by its own markers, which GitHub does not show:
+#
+#       <!-- DIRECTORY_IGNORE START --> ... <!-- DIRECTORY_IGNORE END -->
+#           left out of the directory: banner, figures, install steps. On a line or over lines.
+#       <!-- DIRECTORY_ONLY
+#       ...
+#       -->
+#           shown only in the directory: the plain title that stands in for the banner.
+#
+#     The mark of a GitHub note ("> [!NOTE]") is dropped too. The directory prints it as text.
 #
 # A workflow runs it on each push to main, with --new-version-only: the branch then moves only
 # when the version in .claude-plugin/plugin.json is new, so the directory sees releases and
@@ -37,19 +44,22 @@ git read-tree "$source_branch"
 git rm --cached -r -q --ignore-unmatch assets scripts .github
 
 readme="$(
-	printf '# Production Expectations\n\n'
-	printf 'A skill for coding agents that build software to monitor and repair itself, under expectations a person sets.\n\n'
 	git show "$source_branch:README.md" | perl -0pe '
-		s/<p align="center">.*?<\/p>\n*//gs;
-		s/^> \[!NOTE\]\n//m;
-		s/ The figures on this page come from it\.//;
-		s/In Claude Code, install it as a plugin:.*?(?=The first time in a project)//s;
+		s/^<!-- DIRECTORY_IGNORE START -->\n.*?^<!-- DIRECTORY_IGNORE END -->\n//gms;
+		s/<!-- DIRECTORY_IGNORE START -->.*?<!-- DIRECTORY_IGNORE END -->//gs;
+		s/<!-- DIRECTORY_ONLY\n(.*?)-->\n/$1/gs;
+		s/^> \[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\n//mg;
+		s/\A\n+//;
 		s/\n{3,}/\n\n/g;
 	'
 )"
 blob="$(printf '%s\n' "$readme" | git hash-object -w --stdin)"
 git update-index --cacheinfo "100644,$blob,README.md"
 
+if printf '%s\n' "$readme" | grep -nE 'DIRECTORY_(IGNORE|ONLY)|<!--|-->'; then
+	echo "A marker in the README has no partner (lines above)." >&2
+	exit 1
+fi
 if printf '%s\n' "$readme" | grep -nE '/plugin |\.claude/|[Ii]nstall'; then
 	echo "Install steps would be in the README on $target_branch (lines above)." >&2
 	exit 1
